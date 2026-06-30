@@ -405,7 +405,39 @@ def import_order():
     return jsonify({"success": True, "platform_oid": o["platformOid"]})
 
 
+# ─── Routes: Stats ────────────────────────────────────────────────────────────
+
+@app.route("/api/stats")
+def get_stats():
+    conn = get_db()
+    total = conn.execute("SELECT COUNT(*) as c FROM orders").fetchone()["c"]
+    pending = conn.execute("SELECT COUNT(*) as c FROM orders WHERE supplier_status=2").fetchone()["c"]
+    review = conn.execute("SELECT COUNT(*) as c FROM orders WHERE supplier_status IN (1,4)").fetchone()["c"]
+    production = conn.execute("SELECT COUNT(*) as c FROM orders WHERE supplier_status=5").fetchone()["c"]
+    shipped = conn.execute("SELECT COUNT(*) as c FROM orders WHERE supplier_status=12").fetchone()["c"]
+    rejected = conn.execute("SELECT COUNT(*) as c FROM orders WHERE supplier_status=3").fetchone()["c"]
+    refunding = conn.execute("SELECT COUNT(*) as c FROM orders WHERE supplier_status=14").fetchone()["c"]
+    conn.close()
+    return jsonify({
+        "total": total,
+        "pending": pending,
+        "review": review,
+        "production": production,
+        "shipped": shipped,
+        "rejected": rejected,
+        "refunding": refunding,
+    })
+
+
 # ─── Routes: Catalog ──────────────────────────────────────────────────────────
+
+@app.route("/api/catalog")
+def get_catalog():
+    styles = cached_catalog("styles", "/trade/api/interface/queryStyle")
+    colors = cached_catalog("colors", "/trade/api/interface/queryColor")
+    sizes = cached_catalog("sizes", "/trade/api/interface/querySize")
+    return jsonify({"styles": styles, "colors": colors, "sizes": sizes})
+
 
 @app.route("/api/catalog/styles")
 def get_styles():

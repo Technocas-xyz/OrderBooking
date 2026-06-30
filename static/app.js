@@ -106,25 +106,32 @@ function badge(status) {
 }
 
 function navigate(view) {
-  const current = document.querySelector('[data-page].active');
-  const next = document.querySelector(`[data-page="${view}"]`);
+  // Hide current view
+  document.querySelectorAll('.view.active').forEach(v => v.classList.remove('active'));
+  
+  // Show target view
+  const next = el('view-' + view);
   if (!next) return;
+  next.classList.add('active');
+  
+  // Update nav highlighting
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+  const navBtn = document.querySelector(`.nav-item[data-view="${view}"]`);
+  if (navBtn) navBtn.classList.add('active');
   
   // Update page meta
   const meta = PAGE_META[view];
   if (meta) {
     el('page-title').textContent = meta.title();
-    el('page-subtitle').textContent = meta.sub?.() || '';
+    const sub = el('page-sub');
+    if (sub) sub.textContent = meta.sub?.() || '';
   }
   
-  current?.classList.remove('active');
-  next.classList.add('active');
-  
-  if (view === t('pages.dashboard.title')) loadDashboard();
-  else if (view === t('pages.orders.title')) loadOrders();
+  if (view === 'dashboard') loadDashboard();
+  else if (view === 'orders') loadOrders();
   else if (view === 'new-order') initNewOrder();
-  else if (view === t('pages.catalog.title')) loadCatalog();
-  else if (view === t('pages.settings.title')) loadSettings();
+  else if (view === 'catalog') loadCatalog();
+  else if (view === 'settings') loadSettings();
   
   document.body.scrollTop = 0;
 }
@@ -146,7 +153,7 @@ async function loadDashboard() {
   };
   
   el('page-actions').innerHTML = `
-    <button class="btn btn-secondary" onclick="navigate(t('pages.orders.title'))">${t('buttons.viewOrders')}</button>
+    <button class="btn btn-secondary" onclick="navigate('orders')">${t('buttons.viewOrders')}</button>
     <button class="btn btn-primary" onclick="navigate('new-order')">${t('pages.newOrder.title')}</button>`;
   
   el('view-dashboard').innerHTML = `
@@ -161,7 +168,7 @@ async function loadDashboard() {
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-semibold text-slate-900">${t('dashboard.recentOrders')}</h3>
-        <button class="text-xs text-blue-600 hover:underline font-medium" onclick="navigate(t('pages.orders.title'))">${t('dashboard.viewAll')} →</button>
+        <button class="text-xs text-blue-600 hover:underline font-medium" onclick="navigate('orders')">${t('dashboard.viewAll')} →</button>
       </div>
       ${ordersTable(orders.slice(0, 8))}
     </div>`;
@@ -486,7 +493,7 @@ async function submitUpdate(oid) {
 // ─── New Order ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function initNewOrder() {
   el('page-actions').innerHTML = `
-    <button class="btn btn-secondary" onclick="navigate(t('pages.orders.title'))">${t('buttons.back')}</button>
+    <button class="btn btn-secondary" onclick="navigate('orders')">${t('buttons.back')}</button>
     <button class="btn btn-danger" onclick="newOrderItems=[]; renderItems(); el('new-order-form').reset();">${t('buttons.cancel')}</button>`;
   
   if (!catalog.styles.length) await loadCatalog();
@@ -531,7 +538,7 @@ async function initNewOrder() {
 
       <!-- Submit -->
       <div class="flex gap-2">
-        <button type="button" class="btn btn-secondary flex-1" onclick="navigate(t('pages.orders.title'))">${t('buttons.cancel')}</button>
+        <button type="button" class="btn btn-secondary flex-1" onclick="navigate('orders')">${t('buttons.cancel')}</button>
         <button type="submit" class="btn btn-primary flex-1">${t('buttons.createOrder')}</button>
       </div>
     </form>`;
@@ -726,7 +733,7 @@ async function submitNewOrder(e) {
   if (res.platform_oid) {
     toast(t('messages.orderCreated'), 'success');
     newOrderItems = [];
-    navigate(t('pages.orders.title'));
+    navigate('orders');
   } else {
     toast(res.message || t('messages.error'), 'error');
   }
@@ -817,7 +824,7 @@ async function loadSettings() {
       </fieldset>
 
       <div class="flex gap-2">
-        <button type="button" class="btn btn-secondary flex-1" onclick="navigate(t('pages.dashboard.title'))">${t('buttons.cancel')}</button>
+        <button type="button" class="btn btn-secondary flex-1" onclick="navigate('dashboard')">${t('buttons.cancel')}</button>
         <button type="submit" class="btn btn-primary flex-1">${t('buttons.save')}</button>
       </div>
     </form>`;
@@ -866,5 +873,5 @@ function updateEnvBadge(env) {
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 window.addEventListener('load', () => {
-  navigate(t('pages.dashboard.title'));
+  navigate('dashboard');
 });
