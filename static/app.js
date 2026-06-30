@@ -1,7 +1,6 @@
 ﻿// ─── State ───────────────────────────────────────────────────────────────────
 const catalog = { styles: [], colors: [], sizes: [] };
-let newOrderItems = [];        // [{title,styleCode,styleName,colorCode,colorNam
-e,sizeCode,sizeName,craftType,num,printUrl,mockupUrl,printCode,mockupCode}]
+let newOrderItems = [];        // [{title,styleCode,styleName,colorCode,colorName,sizeCode,sizeName,craftType,num,printUrl,mockupUrl,printCode,mockupCode}]
 let activeOrderOid = null;
 
 // ─── Utils ───────────────────────────────────────────────────────────────────
