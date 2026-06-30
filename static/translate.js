@@ -178,20 +178,39 @@ function autoTranslateRoot(root = document.body) {
   translateNode(root);
 }
 
+let _translating = false;
+
 const translateObserver = new MutationObserver(mutations => {
+  if (_translating) return;
+  
   const nodes = [];
+  let hasCharData = false;
+  
   mutations.forEach(mutation => {
     if (mutation.type === 'childList') {
       mutation.addedNodes.forEach(node => nodes.push(node));
     } else if (mutation.type === 'characterData') {
-      translateTextNode(mutation.target);
+      if (mutation.target && /[\u4e00-\u9fff]/.test(mutation.target.nodeValue || '')) {
+        hasCharData = true;
+        nodes.push(mutation.target);
+      }
     } else if (mutation.type === 'attributes') {
-      translateAttributes(mutation.target);
+      nodes.push(mutation.target);
     }
   });
-  if (!nodes.length) return;
+  
+  if (!nodes.length && !hasCharData) return;
+  
   requestAnimationFrame(() => {
-    nodes.forEach(node => translateNode(node));
+    _translating = true;
+    nodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        translateTextNode(node);
+      } else {
+        translateNode(node);
+      }
+    });
+    _translating = false;
   });
 });
 
@@ -200,9 +219,6 @@ function initAutoTranslate() {
   translateObserver.observe(document.body, {
     childList: true,
     subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ['placeholder', 'value', 'title', 'alt', 'aria-label', 'data-tooltip'],
   });
 }
 
