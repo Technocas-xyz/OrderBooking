@@ -92,12 +92,15 @@ function autoTranslateRoot(root = document.body) {
 }
 
 const translateObserver = new MutationObserver(mutations => {
+  const nodes = [];
   mutations.forEach(mutation => {
-    if (mutation.type === 'characterData') {
-      translateTextNode(mutation.target);
-    } else {
-      mutation.addedNodes.forEach(node => translateNode(node));
+    if (mutation.type === 'childList') {
+      mutation.addedNodes.forEach(node => nodes.push(node));
     }
+  });
+  if (!nodes.length) return;
+  requestAnimationFrame(() => {
+    nodes.forEach(node => translateNode(node));
   });
 });
 
@@ -106,9 +109,11 @@ function initAutoTranslate() {
   translateObserver.observe(document.body, {
     childList: true,
     subtree: true,
-    characterData: true,
   });
 }
 
-document.addEventListener('DOMContentLoaded', initAutoTranslate);
-window.addEventListener('load', initAutoTranslate);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAutoTranslate);
+} else {
+  initAutoTranslate();
+}
