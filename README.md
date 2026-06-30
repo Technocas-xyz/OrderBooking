@@ -104,6 +104,6 @@ Both images are **required** for every item. The supplier's server downloads the
 ## Tips
 
 - **Order IDs must be globally unique.** The auto-generated format (`ORD-YYMMDDHHMMSS`) is safe to use as-is. Never reuse a closed order's ID.
-- **Craft types:** Heat Transfer (烫画) is the default for most styles. DTG (直喷/Direct-to-Garment) is available on select styles — check the Catalog page.
+- **Craft types:** Heat Transfer is the default for most styles. DTG (Direct-to-Garment) is available on select styles — check the Catalog page.
 - If an order gets stuck on **Pending Push** for more than a few hours, use Sync Status to check. The supplier portal may have rejected it silently.
 - Sync All only removes orders that the supplier has no record of — it will never delete orders the supplier knows about, regardless of status.
